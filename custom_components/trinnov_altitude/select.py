@@ -13,7 +13,7 @@ from .const import DOMAIN
 from .coordinator import TrinnovAltitudeCoordinator
 from .entity import TrinnovAltitudeEntity
 from .models import TrinnovAltitudeIntegrationData
-from .resolvers import resolve_preset_name, resolve_source_name, resolve_upmixer_value
+from .resolvers import resolve_preset_name, resolve_source_name
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
@@ -141,14 +141,14 @@ class TrinnovAltitudeUpmixerSelect(TrinnovAltitudeEntity, SelectEntity):
 
     @property
     def current_option(self) -> str | None:
-        """Return the current upmixer."""
-        return resolve_upmixer_value(self._state)
+        """Return the configured upmixer mode."""
+        return self._state.upmixer
 
     @property
     def options(self) -> list[str]:
         """Return the list of available upmixer modes."""
         options = [mode.value for mode in UpmixerMode]
-        current = resolve_upmixer_value(self._state)
+        current = self.current_option
         if current and current not in options:
             options.append(current)
         return options

@@ -23,7 +23,7 @@ from .const import DOMAIN
 from .coordinator import TrinnovAltitudeCoordinator
 from .entity import TrinnovAltitudeEntity
 from .models import TrinnovAltitudeIntegrationData
-from .resolvers import resolve_preset_name, resolve_source_name, resolve_upmixer_value
+from .resolvers import resolve_preset_name, resolve_source_name
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -149,7 +149,9 @@ SENSORS: tuple[TrinnovAltitudeSensorEntityDescription, ...] = (
         key="upmixer",
         translation_key="upmixer",
         name="Upmixer",
-        value_fn=resolve_upmixer_value,
+        value_fn=lambda state: (
+            None if state.runtime.power is PowerState.OFF else state.active_upmixer
+        ),
     ),
     TrinnovAltitudeSensorEntityDescription(
         key="volume",

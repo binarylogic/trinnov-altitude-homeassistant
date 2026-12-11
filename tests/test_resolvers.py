@@ -5,7 +5,6 @@ from types import SimpleNamespace
 from custom_components.trinnov_altitude.resolvers import (
     resolve_preset_name,
     resolve_source_name,
-    resolve_upmixer_value,
 )
 
 
@@ -71,28 +70,3 @@ def test_resolve_preset_name_accepts_snapshot_tuple_catalog() -> None:
         preset=None, current_preset_index=1, presets=((1, "Movies"),)
     )
     assert resolve_preset_name(state) == "Movies"
-
-
-def test_resolve_upmixer_uses_active_fallback_and_none() -> None:
-    """Upmixer resolver should fall back to active mode and gracefully return None."""
-    assert (
-        resolve_upmixer_value(SimpleNamespace(upmixer=None, active_upmixer=None))
-        is None
-    )
-    state = SimpleNamespace(upmixer=None, active_upmixer=" Dolby_Upmixer ")
-    assert resolve_upmixer_value(state) == "Dolby_Upmixer"
-
-
-def test_upmixer_resolver_uses_library_normalization() -> None:
-    """Known spellings agree across wire state and the HA projection."""
-    for raw in ("UPMIX_ON_NATIVE", " upmix  on native "):
-        assert (
-            resolve_upmixer_value(SimpleNamespace(upmixer=raw, active_upmixer="dolby"))
-            == "upmix on native"
-        )
-    assert (
-        resolve_upmixer_value(
-            SimpleNamespace(upmixer="Future Mode", active_upmixer="dolby")
-        )
-        == "Future Mode"
-    )

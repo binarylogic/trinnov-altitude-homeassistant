@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from trinnov_altitude.normalizer import normalize_upmixer_mode
-
 
 def resolve_source_name(state: object) -> str | None:
     """Return current source name with index fallback when labels are absent."""
@@ -41,17 +39,6 @@ def resolve_preset_name(state: object) -> str | None:
             return str(value)
 
     return f"Preset {index}"
-
-
-def resolve_upmixer_value(state: object) -> str | None:
-    """Return normalized configured upmixer value, with active fallback."""
-    upmixer = getattr(state, "upmixer", None)
-    if upmixer is None:
-        upmixer = getattr(state, "active_upmixer", None)
-    if upmixer is None:
-        return None
-
-    return normalize_upmixer_mode(str(upmixer))
 
 
 def _indexed_values(value: object) -> dict[int, str]:
