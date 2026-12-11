@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.2](https://github.com/binarylogic/trinnov-altitude-homeassistant/compare/v2.3.1...v2.3.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* report the active upmixer in Home Assistant ([d049654](https://github.com/binarylogic/trinnov-altitude-homeassistant/commit/d049654b7d28d5eb25a3ed1df84d5fc1427590da)), closes [#92](https://github.com/binarylogic/trinnov-altitude-homeassistant/issues/92)
+
 ## [2.3.1](https://github.com/binarylogic/trinnov-altitude-homeassistant/compare/v2.3.0...v2.3.1) (2026-09-25)
 
 
