@@ -418,13 +418,16 @@ async def test_upmixer_select_preserves_unknown_current_value(
     assert "neural x" in state.attributes.get("options", [])
 
 
-async def test_upmixer_select_prefers_configured_mode_over_active_upmixer(
-    hass: HomeAssistant, mock_config_entry, mock_setup_entry
+@pytest.mark.parametrize(
+    ("configured", "expected"), [("auto", "auto"), (None, "unknown")]
+)
+async def test_upmixer_select_reports_configured_mode(
+    hass: HomeAssistant, mock_config_entry, mock_setup_entry, configured, expected
 ):
-    """Test upmixer select uses configured mode instead of active decoder upmixer."""
+    """Test the select reports only the configured mode, even when it is unknown."""
     mock_device = mock_setup_entry.return_value
-    mock_device.state.upmixer = "auto"
-    mock_device.state.active_upmixer = "none"
+    mock_device.state.upmixer = configured
+    mock_device.state.active_upmixer = "Neural:X"
 
     mock_config_entry.add_to_hass(hass)
 
@@ -433,8 +436,8 @@ async def test_upmixer_select_prefers_configured_mode_over_active_upmixer(
 
     state = hass.states.get("select.trinnov_altitude_192_168_1_100_upmixer")
     assert state
-    assert state.state == "auto"
-    assert "none" not in state.attributes.get("options", [])
+    assert state.state == expected
+    assert "Neural:X" not in state.attributes["options"]
 
 
 async def test_preset_select_option_invalid(

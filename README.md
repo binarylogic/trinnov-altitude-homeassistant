@@ -170,7 +170,7 @@ Dropdown selectors for device settings:
 |--------|-------------|
 | `select.*_source` | Input source |
 | `select.*_preset` | Audio preset |
-| `select.*_upmixer` | Upmixer mode (native, dolby, dts, auro3d, etc.) |
+| `select.*_upmixer` | Configured upmixer mode (native, dolby, dts, auro3d, etc.) |
 
 ### Number
 
@@ -200,7 +200,7 @@ Read-only state information:
 | `sensor.*_source` | Current source name |
 | `sensor.*_preset` | Current preset name |
 | `sensor.*_decoder` | Active decoder |
-| `sensor.*_upmixer` | Active upmixer |
+| `sensor.*_upmixer` | Active upmixer reported by the decoder. `none` means no upmixer is active. `unknown` means there is no current decoder reading or the processor is off. |
 | `sensor.*_source_format` | Source audio format |
 | `sensor.*_audiosync` | Audiosync mode (Master/Slave) |
 

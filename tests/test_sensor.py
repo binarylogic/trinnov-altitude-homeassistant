@@ -145,6 +145,10 @@ async def test_power_status_turn_off_converges_immediately(
     assert state
     assert state.state == "off"
 
+    state = hass.states.get("sensor.trinnov_altitude_192_168_1_100_upmixer")
+    assert state
+    assert state.state == "unknown"
+
 
 async def test_sensors(hass: HomeAssistant, mock_config_entry, mock_setup_entry):
     """Test sensor entities are created with correct state."""
@@ -181,7 +185,7 @@ async def test_sensors(hass: HomeAssistant, mock_config_entry, mock_setup_entry)
     # Test upmixer sensor
     state = hass.states.get("sensor.trinnov_altitude_192_168_1_100_upmixer")
     assert state
-    assert state.state == "auto"
+    assert state.state == "none"
 
     # Test volume sensor
     state = hass.states.get("sensor.trinnov_altitude_192_168_1_100_volume")
@@ -299,35 +303,32 @@ async def test_sensor_uses_preset_index_fallback_when_label_missing(
     assert state.state == "Preset 1"
 
 
-async def test_sensor_preserves_unknown_upmixer_token(
+async def test_sensor_upmixer_tracks_decoder_updates(
     hass: HomeAssistant, mock_config_entry, mock_setup_entry
 ):
-    """Test upmixer sensor keeps unknown upmixer token visible."""
+    """Test decoder updates change the sensor while the configured mode stays fixed."""
     mock_device = mock_setup_entry.return_value
-    mock_device.state.upmixer = "Neural X"
+    mock_device.state.active_upmixer = None
 
     mock_config_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
 
-    state = hass.states.get("sensor.trinnov_altitude_192_168_1_100_upmixer")
+    sensor_id = "sensor.trinnov_altitude_192_168_1_100_upmixer"
+    select_id = "select.trinnov_altitude_192_168_1_100_upmixer"
+    state = hass.states.get(sensor_id)
     assert state
-    assert state.state == "Neural X"
+    assert state.state == "unknown"
 
+    callback = mock_device.register_adapter_callback.call_args[0][1]
+    for active_upmixer in ("Neural:X", "Dolby Surround", "none"):
+        mock_device.state.active_upmixer = active_upmixer
+        callback(None, [], [])
+        await hass.async_block_till_done()
 
-async def test_sensor_upmixer_falls_back_to_active_value_when_mode_missing(
-    hass: HomeAssistant, mock_config_entry, mock_setup_entry
-):
-    """Test upmixer sensor falls back to active upmixer for older library state."""
-    mock_device = mock_setup_entry.return_value
-    mock_device.state.upmixer = None
-    mock_device.state.active_upmixer = "none"
-
-    mock_config_entry.add_to_hass(hass)
-
-    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
-    await hass.async_block_till_done()
-
-    state = hass.states.get("sensor.trinnov_altitude_192_168_1_100_upmixer")
-    assert state
-    assert state.state == "none"
+        state = hass.states.get(sensor_id)
+        assert state
+        assert state.state == active_upmixer
+        state = hass.states.get(select_id)
+        assert state
+        assert state.state == "auto"
