@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.3](https://github.com/binarylogic/trinnov-altitude-homeassistant/compare/v2.3.2...v2.3.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* project power and controls from client snapshots ([c825b45](https://github.com/binarylogic/trinnov-altitude-homeassistant/commit/c825b45c028bb5f1ce4c05edf85159ba913b2e58)), closes [#95](https://github.com/binarylogic/trinnov-altitude-homeassistant/issues/95)
+
 ## [2.3.2](https://github.com/binarylogic/trinnov-altitude-homeassistant/compare/v2.3.1...v2.3.2) (2026-12-11)
 
 
