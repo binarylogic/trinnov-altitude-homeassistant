@@ -38,9 +38,9 @@ async def test_async_setup_entry(
 
     # Verify device startup lifecycle
     mock_device = mock_setup_entry.return_value
-    mock_device.start.assert_called_once()
+    mock_device.start.assert_awaited_once_with(background=True)
     mock_device.wait_synced.assert_called_once()
-    mock_device.register_callback.assert_called_once()
+    mock_device.register_adapter_callback.assert_called_once()
 
     # Verify platforms were set up
     assert DOMAIN in hass.data
@@ -93,7 +93,7 @@ async def test_async_unload_entry(
     await hass.async_block_till_done()
 
     # Verify cleanup
-    mock_device.deregister_callback.assert_called_once()
+    mock_device.deregister_adapter_callback.assert_called_once()
     mock_device.stop.assert_called_once()
 
     # Verify entry removed from hass.data
@@ -113,7 +113,7 @@ async def test_async_setup_entry_wait_synced_timeout(
 
     assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
-    mock_device.start.assert_called_once()
+    mock_device.start.assert_awaited_once_with(background=True)
     mock_device.stop.assert_not_called()
 
 
@@ -127,7 +127,7 @@ async def test_async_setup_entry_unexpected_error_shuts_down(
 
     assert not await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
-    mock_device.start.assert_called_once()
+    mock_device.start.assert_awaited_once_with(background=True)
     mock_device.stop.assert_called_once()
 
 

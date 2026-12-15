@@ -32,7 +32,7 @@ class TrinnovAltitudeEntity(CoordinatorEntity[TrinnovAltitudeCoordinator]):
         self._client: TrinnovAltitudeClient = coordinator.client
         self._commands: TrinnovAltitudeCommands = coordinator.commands
 
-        device_id = coordinator.stable_device_id or self._client.state.id or "unknown"
+        device_id = coordinator.stable_device_id
         self._attr_unique_id = device_id
         host = self._client.host.strip() if self._client.host else "trinnov"
         self._attr_device_info = DeviceInfo(
@@ -40,20 +40,11 @@ class TrinnovAltitudeEntity(CoordinatorEntity[TrinnovAltitudeCoordinator]):
             name=f"{NAME} ({host})",
             model=MODEL,
             manufacturer=MANUFACTURER,
-            sw_version=self._client.state.version,
+            sw_version=self._state.version,
             configuration_url=f"http://{self._client.host}",
         )
 
     @property
     def _state(self) -> AltitudeSnapshot:
         """Return latest coordinator-backed state."""
-        if self.coordinator.data is not None:
-            return self.coordinator.data
-        return self._client.snapshot
-
-    @property
-    def _snapshot_state(self) -> AltitudeSnapshot:
-        """Return latest coordinator-backed snapshot."""
-        if self.coordinator.data is not None:
-            return self.coordinator.data
-        return self._client.snapshot
+        return self.coordinator.data

@@ -101,8 +101,8 @@ async def test_power_status_transitions(
         control=ControlHealth.CONNECTING,
         power=PowerState.WAKING,
     )
-    callback = mock_device.register_callback.call_args[0][0]
-    callback("connected", None)
+    callback = mock_device.register_adapter_callback.call_args[0][1]
+    callback(mock_device.snapshot, [], [])
     await hass.async_block_till_done()
 
     state = hass.states.get("sensor.trinnov_altitude_192_168_1_100_power_status")
@@ -117,7 +117,7 @@ async def test_power_status_transitions(
         power=PowerState.READY,
     )
     callback = mock_device.register_adapter_callback.call_args[0][1]
-    callback(None, [], [])
+    callback(mock_device.snapshot, [], [])
     await hass.async_block_till_done()
 
     state = hass.states.get("sensor.trinnov_altitude_192_168_1_100_power_status")
@@ -229,7 +229,7 @@ async def test_sensor_updates(hass: HomeAssistant, mock_config_entry, mock_setup
 
     # Trigger coordinator callback
     callback = mock_device.register_adapter_callback.call_args[0][1]
-    callback(None, [], [])
+    callback(mock_device.snapshot, [], [])
     await hass.async_block_till_done()
 
     # Verify sensor updated
@@ -323,7 +323,7 @@ async def test_sensor_upmixer_tracks_decoder_updates(
     callback = mock_device.register_adapter_callback.call_args[0][1]
     for active_upmixer in ("Neural:X", "Dolby Surround", "none"):
         mock_device.state.active_upmixer = active_upmixer
-        callback(None, [], [])
+        callback(mock_device.snapshot, [], [])
         await hass.async_block_till_done()
 
         state = hass.states.get(sensor_id)

@@ -2,11 +2,13 @@
 
 import logging
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
 
 import pytest
 from homeassistant.const import CONF_HOST, CONF_MAC
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from trinnov_altitude.adapter import snapshot_from_state
+from trinnov_altitude.client import TrinnovAltitudeClient
 from trinnov_altitude.lifecycle import (
     AltitudeRuntimeState,
     ControlHealth,
@@ -67,6 +69,9 @@ def mock_trinnov_device():
     )
 
     # Async methods
+    type(device).snapshot = PropertyMock(
+        side_effect=lambda: snapshot_from_state(device.state, device.runtime)
+    )
     device.start = AsyncMock()
     device.wait_synced = AsyncMock()
     device.stop = AsyncMock()
@@ -76,7 +81,11 @@ def mock_trinnov_device():
     device.wake = AsyncMock()
 
     async def finish_power_off():
-        device.runtime = device.runtime.with_changes(power=PowerState.OFF)
+        device.runtime = device.runtime.with_changes(
+            power=PowerState.OFF, control=ControlHealth.UNAVAILABLE
+        )
+        callback = device.register_adapter_callback.call_args[0][1]
+        callback(device.snapshot, [], [])
 
     device.power_off = AsyncMock(side_effect=finish_power_off)
     device.power_on_available = MagicMock(return_value=True)
@@ -112,7 +121,11 @@ def mock_trinnov_device():
     device.remapping_mode_set = AsyncMock()
 
     device.source_set = AsyncMock()
-    device.source_set_by_name = AsyncMock()
+
+    async def set_source_by_name(name: str) -> None:
+        await TrinnovAltitudeClient.source_set_by_name(device, name)
+
+    device.source_set_by_name = AsyncMock(side_effect=set_source_by_name)
     device.source_get = AsyncMock()
 
     device.preset_set = AsyncMock()
@@ -120,8 +133,6 @@ def mock_trinnov_device():
     device.command = AsyncMock()
 
     # Callbacks
-    device.register_callback = MagicMock()
-    device.deregister_callback = MagicMock()
     device.register_adapter_callback = MagicMock()
     device.deregister_adapter_callback = MagicMock()
 
@@ -166,14 +177,25 @@ def mock_trinnov_device_offline():
         current_preset_index=None,
         current_source_index=None,
     )
+    type(device).snapshot = PropertyMock(
+        side_effect=lambda: snapshot_from_state(device.state, device.runtime)
+    )
     device.start = AsyncMock()
     device.wait_synced = AsyncMock()
     device.stop = AsyncMock()
     device.command = AsyncMock()
+    device.wake = AsyncMock()
+
+    async def finish_power_off() -> None:
+        device.runtime = device.runtime.with_changes(
+            power=PowerState.OFF, control=ControlHealth.UNAVAILABLE
+        )
+        callback = device.register_adapter_callback.call_args[0][1]
+        callback(device.snapshot, [], [])
+
+    device.power_off = AsyncMock(side_effect=finish_power_off)
     device.power_on_available = MagicMock(return_value=True)
     device.volume_percentage = None
-    device.register_callback = MagicMock()
-    device.deregister_callback = MagicMock()
     device.register_adapter_callback = MagicMock()
     device.deregister_adapter_callback = MagicMock()
     return device

@@ -64,7 +64,7 @@ class TrinnovAltitudeSourceSelect(TrinnovAltitudeEntity, SelectEntity):
         if source_id is None:
             raise HomeAssistantError(f"Unknown source option: {option}")
         try:
-            await self._commands.invoke("source_set", source_id, require_ack=True)
+            await self._commands.invoke("source_set", source_id)
         except ValueError as exc:
             raise HomeAssistantError(str(exc)) from exc
 
@@ -111,7 +111,7 @@ class TrinnovAltitudePresetSelect(TrinnovAltitudeEntity, SelectEntity):
         preset_id = preset_options.get(option)
         if preset_id is None:
             raise HomeAssistantError(f"Unknown preset option: {option}")
-        await self._commands.invoke("preset_set", preset_id, require_ack=True)
+        await self._commands.invoke("preset_set", preset_id)
 
     def _preset_options(self) -> dict[str, int]:
         """Build stable preset options keyed by display name."""
@@ -157,6 +157,6 @@ class TrinnovAltitudeUpmixerSelect(TrinnovAltitudeEntity, SelectEntity):
         """Change the selected upmixer."""
         for mode in UpmixerMode:
             if mode.value == option:
-                await self._commands.invoke("upmixer_set", mode, require_ack=True)
+                await self._commands.invoke("upmixer_set", mode)
                 return
         raise HomeAssistantError(f"Unknown upmixer option: {option}")
