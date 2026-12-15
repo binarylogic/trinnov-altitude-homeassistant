@@ -9,17 +9,16 @@ from homeassistant.components.remote import RemoteEntity, RemoteEntityFeature
 from homeassistant.exceptions import HomeAssistantError
 
 from trinnov_altitude.command_bridge import (
-    ACK_REQUIRED_COMMANDS,
     VALID_COMMANDS,
     normalize_args,
     parse_command,
 )
 from trinnov_altitude.exceptions import NoMacAddressError, NotConnectedError
-from trinnov_altitude.lifecycle import ControlHealth
 
 from .const import DOMAIN
 from .entity import TrinnovAltitudeEntity
 from .models import TrinnovAltitudeIntegrationData
+from .projection import is_control_ready
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -60,17 +59,17 @@ class TrinnovAltitudeRemote(TrinnovAltitudeEntity, RemoteEntity):
     @property
     def is_on(self) -> bool:
         """Return true if device is on and ready."""
-        return self._snapshot_state.runtime.control is ControlHealth.AVAILABLE
+        return is_control_ready(self._state)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the device on."""
         try:
             _LOGGER.debug(
-                "Wake-on-LAN requested via remote: host=%s mac=%s connected=%s synced=%s",
+                "Wake-on-LAN requested via remote: host=%s mac=%s transport=%s sync=%s",
                 self._client.host,
                 self._client.mac,
-                self._client.connected,
-                self._state.synced,
+                self._state.runtime.transport.value,
+                self._state.runtime.sync.value,
             )
             await self.coordinator.async_power_on()
         except NoMacAddressError as exc:
@@ -80,8 +79,7 @@ class TrinnovAltitudeRemote(TrinnovAltitudeEntity, RemoteEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the device off."""
-        await self._commands.invoke("power_off", require_ack=True)
-        self.coordinator.async_set_updated_data(self.coordinator._snapshot_state())
+        await self._commands.invoke("power_off")
 
     async def async_send_command(self, command: Iterable[str], **kwargs: Any) -> None:
         """Send a command to a device."""
@@ -97,11 +95,7 @@ class TrinnovAltitudeRemote(TrinnovAltitudeEntity, RemoteEntity):
                     )
 
                 typed_args = normalize_args(method_name, parsed.args)
-                await self._commands.invoke(
-                    method_name,
-                    *typed_args,
-                    require_ack=method_name in ACK_REQUIRED_COMMANDS,
-                )
+                await self._commands.invoke(method_name, *typed_args)
             except NotConnectedError as exc:
                 raise HomeAssistantError(
                     "Trinnov Altitude must be powered on before sending commands"

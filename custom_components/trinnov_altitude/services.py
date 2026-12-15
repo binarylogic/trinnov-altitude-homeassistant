@@ -58,7 +58,7 @@ async def _async_set_source_by_name(hass: HomeAssistant, call: ServiceCall) -> N
     source = call.data[ATTR_SOURCE]
     data = _resolve_entry_data(hass, entry_id)
     try:
-        await data.commands.invoke("source_set_by_name", source, require_ack=True)
+        await data.commands.invoke("source_set_by_name", source)
     except ValueError as exc:
         raise ServiceValidationError(str(exc)) from exc
 
@@ -67,7 +67,7 @@ async def _async_set_preset(hass: HomeAssistant, call: ServiceCall) -> None:
     entry_id = call.data.get(ATTR_ENTRY_ID)
     preset_id = call.data[ATTR_PRESET_ID]
     data = _resolve_entry_data(hass, entry_id)
-    await data.commands.invoke("preset_set", preset_id, require_ack=True)
+    await data.commands.invoke("preset_set", preset_id)
 
 
 async def _async_set_upmixer(hass: HomeAssistant, call: ServiceCall) -> None:
@@ -84,7 +84,7 @@ async def _async_set_upmixer(hass: HomeAssistant, call: ServiceCall) -> None:
             translation_key="invalid_upmixer",
             translation_placeholders={"upmixer": upmixer, "valid": valid},
         ) from exc
-    await data.commands.invoke("upmixer_set", mode, require_ack=True)
+    await data.commands.invoke("upmixer_set", mode)
 
 
 def async_setup_services(hass: HomeAssistant) -> None:

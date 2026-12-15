@@ -63,10 +63,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     commands = TrinnovAltitudeCommands(device)
 
-    # Force set the id from the config flow since the device is not guaranteed
-    # to be online. This ensures that entities have an id to work with.
-    device.state.id = stable_device_id
-
     coordinator = TrinnovAltitudeCoordinator(
         hass, device, commands, stable_device_id=stable_device_id
     )

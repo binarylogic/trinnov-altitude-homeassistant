@@ -167,7 +167,7 @@ async def test_volume_number_updates(
 
     # Trigger coordinator callback
     callback = mock_device.register_adapter_callback.call_args[0][1]
-    callback(None, [], [])
+    callback(mock_device.snapshot, [], [])
     await hass.async_block_till_done()
 
     # Verify entity updated

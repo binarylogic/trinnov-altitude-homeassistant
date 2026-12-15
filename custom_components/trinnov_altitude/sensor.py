@@ -191,18 +191,18 @@ class TrinnovAltitudeSensor(TrinnovAltitudeEntity, SensorEntity):
     def native_value(self) -> StateType:
         """Return value of sensor."""
         if self.entity_description.key == "power_status":
-            return self.coordinator.power_status.value
+            return self._state.runtime.power.value
         if self.entity_description.key == "connection_status":
-            return self._snapshot_state.runtime.transport.value
+            return self._state.runtime.transport.value
         if self.entity_description.key == "sync_status":
-            return self._snapshot_state.runtime.sync.value
+            return self._state.runtime.sync.value
         if self.entity_description.key == "control_health":
-            return self._snapshot_state.runtime.control.value
+            return self._state.runtime.control.value
         if self.entity_description.key == "last_error":
-            error = self._snapshot_state.runtime.last_error
+            error = self._state.runtime.last_error
             return error.message if error is not None else None
         if self.entity_description.key == "last_error_kind":
-            error = self._snapshot_state.runtime.last_error
+            error = self._state.runtime.last_error
             return error.kind.value if error is not None else None
         return self.entity_description.value_fn(self._state)
 
@@ -210,5 +210,5 @@ class TrinnovAltitudeSensor(TrinnovAltitudeEntity, SensorEntity):
     def icon(self) -> str | None:
         """Return dynamic icon for power_status sensor."""
         if self.entity_description.key == "power_status":
-            return POWER_STATUS_ICONS.get(self.coordinator.power_status)
+            return POWER_STATUS_ICONS.get(self._state.runtime.power)
         return None

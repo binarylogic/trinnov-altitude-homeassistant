@@ -13,11 +13,12 @@ from homeassistant.components.media_player import (
 )
 from homeassistant.exceptions import HomeAssistantError
 
-from trinnov_altitude.lifecycle import PowerState
+from trinnov_altitude.exceptions import TrinnovAltitudeError
 
 from .const import DOMAIN
 from .entity import TrinnovAltitudeEntity
 from .models import TrinnovAltitudeIntegrationData
+from .projection import is_control_ready, media_player_state
 from .volume import db_to_level, level_to_db
 
 if TYPE_CHECKING:
@@ -59,26 +60,39 @@ class TrinnovAltitudeMediaPlayer(TrinnovAltitudeEntity, MediaPlayerEntity):
     async def async_select_source(self, source: str) -> None:
         """Select source."""
         try:
-            await self._commands.invoke("source_set_by_name", source, require_ack=True)
+            await self._commands.invoke("source_set_by_name", source)
         except ValueError as exc:
             raise HomeAssistantError(str(exc)) from exc
 
     async def async_turn_on(self) -> None:
         """Power on command."""
         _LOGGER.debug(
-            "Wake-on-LAN requested via media_player: host=%s mac=%s connected=%s synced=%s power_status=%s",
+            "Wake-on-LAN requested via media_player: host=%s mac=%s transport=%s sync=%s power_status=%s",
             self._client.host,
             self._client.mac,
-            self._client.connected,
-            self._state.synced,
-            self.coordinator.power_status.value,
+            self._state.runtime.transport.value,
+            self._state.runtime.sync.value,
+            self._state.runtime.power.value,
         )
-        await self.coordinator.async_power_on()
+        try:
+            await self.coordinator.async_power_on()
+        except TrinnovAltitudeError as exc:
+            raise HomeAssistantError(str(exc)) from exc
 
     async def async_turn_off(self) -> None:
         """Power off command."""
-        await self._commands.invoke("power_off", require_ack=True)
-        self.coordinator.async_set_updated_data(self.coordinator._snapshot_state())
+        await self._commands.invoke("power_off")
+
+    async def async_toggle(self) -> None:
+        """Shut down a ready device or request wake when a wake path is available."""
+        if is_control_ready(self._state):
+            await self.async_turn_off()
+        elif self.coordinator.can_wake:
+            await self.async_turn_on()
+        else:
+            raise HomeAssistantError(
+                "Trinnov Altitude is unavailable and Wake-on-LAN is not configured."
+            )
 
     async def async_volume_up(self) -> None:
         """Turn volume up for media player."""
@@ -95,7 +109,7 @@ class TrinnovAltitudeMediaPlayer(TrinnovAltitudeEntity, MediaPlayerEntity):
     @property
     def available(self) -> bool:
         """Return if device is available."""
-        return self._client.power_on_available() or self._client.connected
+        return self.coordinator.can_wake or is_control_ready(self._state)
 
     @property
     def source(self) -> str | None:
@@ -120,13 +134,6 @@ class TrinnovAltitudeMediaPlayer(TrinnovAltitudeEntity, MediaPlayerEntity):
         return db_to_level(self._state.volume)
 
     @property
-    def state(self) -> MediaPlayerState:
+    def state(self) -> MediaPlayerState | None:
         """State of device."""
-        power_status = self.coordinator.power_status
-        if power_status is PowerState.OFF:
-            return MediaPlayerState.OFF
-        if power_status in {PowerState.WAKING, PowerState.UNKNOWN}:
-            return MediaPlayerState.ON
-        if self._state.source_format:
-            return MediaPlayerState.PLAYING
-        return MediaPlayerState.IDLE
+        return media_player_state(self._state)

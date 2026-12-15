@@ -208,6 +208,18 @@ Read-only state information:
 
 Full media player entity with volume, mute, source selection, and power control.
 
+| Processor status | Media player state |
+|---|---|
+| Shutdown acknowledged and Wake-on-LAN configured | `off` |
+| Power unverified or wake in progress, with Wake-on-LAN configured | `unknown`, with Turn on available |
+| Control ready | `idle` or `playing` |
+| Control unavailable and no Wake-on-LAN configured | `unavailable` |
+
+The power-status sensor reports `waking` during a wake attempt. If the processor
+never becomes ready, power returns to `unknown` and the diagnostic error kind
+reports `wake_timeout`. The media player toggle shuts down a ready processor
+or requests wake when Wake-on-LAN is configured.
+
 ### Remote
 
 Send commands via the `remote.send_command` service:
@@ -263,7 +275,9 @@ data:
 
 ### Power On and Configure
 
-The remote entity's state reflects readiness - `on` when connected and synced, `off` when disconnected or still syncing. Use this to wait for the device to be ready after Wake-on-LAN:
+The remote entity reports `on` when the processor accepts control commands and
+`off` while control is unavailable, including after acknowledged shutdown. Use
+it to wait for the device to be ready after Wake-on-LAN:
 
 ```yaml
 automation:

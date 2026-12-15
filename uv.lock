@@ -8319,14 +8319,14 @@ wheels = [
 
 [[package]]
 name = "trinnov-altitude"
-version = "3.4.1"
+version = "3.4.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "wakeonlan" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0f/b2/652ebbce018035dd10822ec2c44019e2b40c27a099a6a4137da4ae2b28f7/trinnov_altitude-3.4.1.tar.gz", hash = "sha256:628bd01d4e633b8d7757a234e92f2f279d249960897abc22c1b706f200b4d949", size = 269695, upload-time = "2026-09-25T02:19:26.31Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/81/7d/410135bddc11d4717439580ab94b6fb59f88e823c93373ba65fd4741be06/trinnov_altitude-3.4.2.tar.gz", hash = "sha256:69ecfff6fe783a46fdb52d2cb41f07d0beb05fea9de390f8313bc050ee231707", size = 271130, upload-time = "2026-12-15T18:05:56.548Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7b/58/fd66f6a8b7d6d8648667f616bcd442034058cc589d7996ca51b72d37b583/trinnov_altitude-3.4.1-py3-none-any.whl", hash = "sha256:8c5088adc90aa338cb87f1f213d0559aa79d3d3c4a01822d88ba2d2a560d070e", size = 36501, upload-time = "2026-09-25T02:19:24.644Z" },
+    { url = "https://files.pythonhosted.org/packages/7a/16/d9a6d7e92fc95aa07330e2ccf72445436147f57b12c5d59919dcce9de7d6/trinnov_altitude-3.4.2-py3-none-any.whl", hash = "sha256:a975e093d6bf74663d3858454191a96f3d672540092b8f20b27e086f26264447", size = 37413, upload-time = "2026-12-15T18:05:55.088Z" },
 ]
 
 [[package]]
@@ -8362,7 +8362,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "trinnov-altitude", specifier = ">=3.4.1" }]
+requires-dist = [{ name = "trinnov-altitude", specifier = ">=3.4.2" }]
 
 [package.metadata.requires-dev]
 dev = [

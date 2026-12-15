@@ -237,7 +237,7 @@ async def test_select_updates(hass: HomeAssistant, mock_config_entry, mock_setup
 
     # Trigger coordinator callback
     callback = mock_device.register_adapter_callback.call_args[0][1]
-    callback(None, [], [])
+    callback(mock_device.snapshot, [], [])
     await hass.async_block_till_done()
 
     # Verify entity updated

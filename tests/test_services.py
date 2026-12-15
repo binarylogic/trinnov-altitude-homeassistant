@@ -176,7 +176,6 @@ async def test_service_routes_to_matching_entry_id(
     second_commands.invoke.assert_called_once_with(
         "source_set_by_name",
         "Apple TV",
-        require_ack=True,
     )
 
 
